@@ -36,7 +36,10 @@ double convert(double v, String desde, String hacia, Rates r) =>
 // Formato venezolano: separador de miles '.', decimales ','.
 String formatAmount(double v) {
   if (v == 0) return '0';
-  return NumberFormat('#,##0.##', 'es_VE').format(v);
+
+  // Truncar a dos decimales sin redondear (ej. 932.0864 -> 932.08).
+  final truncated = (v * 100).truncateToDouble() / 100;
+  return NumberFormat('#,##0.##', 'es_VE').format(truncated);
 }
 
 // Parsea un monto sin asumir un único formato: el ÚLTIMO separador
