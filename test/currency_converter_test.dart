@@ -63,8 +63,10 @@ void main() {
     test('usa punto como separador de miles y coma como decimal', () {
       expect(formatAmount(1234.5), '1.234,5');
     });
-    test('redondea a máximo 2 decimales', () {
-      expect(formatAmount(10.126), '10,13');
+    test('trunca a máximo 2 decimales sin redondear', () {
+      expect(formatAmount(10.126), '10,12');
+      expect(formatAmount(932.0864), '932,08');
+      expect(formatAmount(1083.8299), '1.083,82');
     });
   });
 
