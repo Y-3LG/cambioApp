@@ -28,15 +28,18 @@ class RatesController extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    final cached = await _service.getCachedRates();
-    if (cached != null) {
-      _rates = cached;
-      notifyListeners();
-    }
+    // Evita peticiones simultáneas si se pulsa varias veces el botón.
+    if (_isLoading) return;
 
     _isLoading = true;
     notifyListeners();
     try {
+      final cached = await _service.getCachedRates();
+      if (cached != null) {
+        _rates = cached;
+        notifyListeners();
+      }
+
       _rates = await _service.fetchFromNetwork();
       _isOffline = false;
     } catch (_) {
