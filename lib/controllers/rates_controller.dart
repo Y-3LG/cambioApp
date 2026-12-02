@@ -16,6 +16,9 @@ class RatesController extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  // También bloquea una segunda llamada mientras se lee el cache local.
+  bool _loadInProgress = false;
+
   bool _isOffline = false;
   bool get isOffline => _isOffline;
 
@@ -28,24 +31,28 @@ class RatesController extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    // Evita peticiones simultáneas si se pulsa varias veces el botón.
-    if (_isLoading) return;
+    // Evita peticiones simultáneas, incluso mientras se lee el cache.
+    if (_loadInProgress) return;
+    _loadInProgress = true;
 
-    _isLoading = true;
-    notifyListeners();
     try {
+      // Publica primero el cache para que la interfaz pueda mostrarlo
+      // inmediatamente antes de iniciar la consulta de red.
       final cached = await _service.getCachedRates();
       if (cached != null) {
         _rates = cached;
         notifyListeners();
       }
 
+      _isLoading = true;
+      notifyListeners();
       _rates = await _service.fetchFromNetwork();
       _isOffline = false;
     } catch (_) {
       _isOffline = true;
     } finally {
       _isLoading = false;
+      _loadInProgress = false;
       notifyListeners();
     }
   }
