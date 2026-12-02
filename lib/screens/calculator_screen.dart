@@ -767,20 +767,42 @@ class _CalculatorScreenState extends State<CalculatorScreen>
     Color tsColor = kTextDim;
     if (isOffline) tsColor = kRed;
     if (!isOffline && status == DataStatus.old) tsColor = kYellow;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-      decoration: const BoxDecoration(
-        color: kBg,
-        border: Border(top: BorderSide(color: kBorder)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(_timestamp(),
-              style: TextStyle(
-                  fontSize: 9, color: tsColor, fontFamily: 'monospace')),
-          StatusDot(status: status, isLoading: _controller.isLoading),
-        ],
+    return Material(
+      color: kBg,
+      child: InkWell(
+        onTap: _controller.isLoading ? null : () => _controller.load(),
+        borderRadius: BorderRadius.circular(8),
+        child: Tooltip(
+          message: _controller.isLoading
+              ? 'Actualizando tasas...'
+              : 'Toca para actualizar las tasas',
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: kBorder)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(_timestamp(),
+                    style: TextStyle(
+                        fontSize: 9, color: tsColor, fontFamily: 'monospace')),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!_controller.isLoading)
+                      const Padding(
+                        padding: EdgeInsets.only(right: 7),
+                        child: Icon(Icons.refresh_rounded,
+                            size: 13, color: kTextSec),
+                      ),
+                    StatusDot(status: status, isLoading: _controller.isLoading),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
